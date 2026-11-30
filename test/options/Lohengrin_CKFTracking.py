@@ -36,6 +36,9 @@ from _ckf_helpers import (
 svcList = make_services(use_dd4hep_field=True)
 iosvc = IOSvc("IOSvc")
 
+iosvc.Input = "/cephfs/user/cbreunin/data/Detector-Simulation/steering_output.edm4hep.root"
+iosvc.Output = "/cephfs/user/cbreunin/data/Detector-Simulation/steering_output_reco.edm4hep.root"
+
 algList = []
 
 # Lohengrin has a tag and a recoil tracker. This is the recoil tracking and digitization
@@ -45,8 +48,8 @@ algList.append(
         SubDetectorName="RecoilTracker",
         IsStrip=False,
         ResolutionT=[20],
-        ResolutionU=[0.055], # pitch / sqrt(12)
-        ResolutionV=[0.055], # pitch / sqrt(12)
+        ResolutionU=[0.03304 / 3.5], # pitch / sqrt(12)
+        ResolutionV=[0.03304 / 3.5], # pitch / sqrt(12)
         # The readout of the sensors sits in the last 32 bits (x:32:-16,y:-16)
         CellIDBits=32,
         SimTrackHitCollectionName=["RecoilTrackerHits"],
@@ -66,10 +69,13 @@ algList.extend([hit_merger, hit_rel_merger])
 OUT = INFO
 N = -1
 
+# OUT = DEBUG
+# N = 10
+
 ckf_tracking = CKFTrackingAlg(
         "CKFTracking",
         RunCKF=True,
-        CKF_Chi2CutOff=25,
+        CKF_Chi2CutOff=50,
         CKF_NumMeasurementsCutOff=1,
         SeedingSensorsCellIDs=["layer:1|2|3"],
         OutputTrackCollection="CKFTracks",
@@ -83,9 +89,11 @@ ckf_tracking = CKFTrackingAlg(
         Telescope_NominalMomentum=3.2,
         Telescope_ReferenceZ=1900,
         InitialTrackError_Pos=0.1,
-        # InitialTrackError_Phi=0.1,
-        # InitialTrackError_Lambda=0.1,
-        InitialTrackError_RelP=0.1
+        InitialTrackError_Phi=0.1,
+        InitialTrackError_Lambda=0.1,
+        # InitialTrackError_RelP=0.1,
+        # InitialTrackError_Time=20,
+        InitialTrackError_QOverP=0.1/3.2
     )
 
 algList.append(ckf_tracking)
