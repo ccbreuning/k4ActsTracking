@@ -83,7 +83,7 @@ std::string findFile(const std::string& inpath) {
 
 edm4hep::MutableTrack ACTS2edm4hep_track(const Acts::GeometryContext& gctx, const Acts::MagneticFieldContext& mctx,
                                          const TrackResult& fitter_res, const HitContainer& hits,
-                                         std::shared_ptr<const Acts::MagneticFieldProvider> magneticField) {
+                                         std::shared_ptr<const Acts::MagneticFieldProvider> /*magneticField*/) {
   // Create new object
   edm4hep::MutableTrack track{};
 
@@ -107,7 +107,9 @@ edm4hep::MutableTrack ACTS2edm4hep_track(const Acts::GeometryContext& gctx, cons
   // Everything else (chi2/ndf/nHoles, the AtIP state, one state per
   // measurement, the perigee re-expression and the local-field dependent
   // omega conversion) is handled by the centralised converter.
-  ActsPlugins::EDM4hepUtil::writeTrack(gctx, mctx, fitter_res, track, *magneticField, hitLookup);
+  Acts::ConstantBField constField(Acts::Vector3(0., 0., 0.9 * Acts::UnitConstants::T));
+  ActsPlugins::EDM4hepUtil::writeTrack(gctx, mctx, fitter_res, track, constField, hitLookup);
+  // ActsPlugins::EDM4hepUtil::writeTrack(gctx, mctx, fitter_res, track, *magneticField, hitLookup);
 
   return track;
 }
